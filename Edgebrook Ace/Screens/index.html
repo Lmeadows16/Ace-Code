@@ -6,129 +6,111 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Screen Repair Form</title>
   <style>
+    :root {
+      color-scheme: light;
+      --ink: #252525;
+      --muted: #606060;
+      --border: #d6d6d2;
+      --accent: #b91c2b;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      text-align: center;
-      font-family: Arial, sans-serif;
-      background-color: #f9f9f9;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #f5f5f2;
       margin: 0;
-      padding: 2rem;
+      padding: 28px 24px;
+      line-height: 1.5;
     }
 
-    .container {
-      margin: 0 auto;
-      max-width: 600px;
-      text-align: left;
-      background: #fff;
-      padding: 1rem;
-      border: 1px solid #ccc;
-      border-radius: 8px;
+    .container { max-width: 1040px; margin: 0 auto; }
+    .page-header { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 3px solid var(--accent); text-align: center; }
+    .page-header img { width: auto; max-width: 100%; height: 80px; object-fit: contain; mix-blend-mode: multiply; }
+    .store-name { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+    h1 { margin: 0; font-size: 40px; font-weight: 700; line-height: 1.25; }
+    .instructions { margin-bottom: 24px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .instructions summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+    .instructions ul { padding-left: 20px; margin-bottom: 0; color: var(--muted); font-size: 14px; }
+    .instructions li + li { margin-top: 8px; }
+    .form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; padding: 28px; background: #fff; border: 1px solid var(--border); }
+    .form-main { min-width: 0; display: grid; gap: 28px; }
+    .panel { min-width: 0; }
+    .section-heading { margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 17px; margin: 0; font-weight: 700; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { min-width: 0; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd2db;
+      border-radius: 3px; background: #fff; color: var(--ink); font: inherit;
+      transition: border-color .15s, box-shadow .15s;
     }
-
-    header {
-      text-align: center;
-      margin-bottom: 1.5rem;
+    input::placeholder, textarea::placeholder { color: #78818e; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid #b91c2b40; outline-offset: 3px;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input:disabled { background: #eef1f4; color: var(--muted); }
+    textarea { min-height: 110px; resize: vertical; }
+    .helper { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .screen-group { position: relative; padding: 18px 0; margin-top: 18px; border-top: 1px solid var(--border); }
+    .screen-group:first-child { margin-top: 0; }
+    .screen-group:first-child { border-top: 0; padding-top: 0; }
+    .item-heading { margin: 0 80px 18px 0; font-size: 15px; font-weight: 700; }
+    button { font: inherit; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .remove-btn { position: absolute; top: 16px; right: 0; min-height: 32px; padding: 4px 0 4px 12px; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; }
+    .screen-group:first-child .remove-btn { top: -2px; }
+    .remove-btn:hover { color: var(--accent); }
+    .corners-row { display: flex; align-items: center; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; margin: 0; }
+    input[type="checkbox"] { width: 17px; height: 17px; min-height: 0; margin: 0; accent-color: var(--accent); }
+    .corner-quantity { display: flex; align-items: center; gap: 8px; }
+    .corner-quantity label { margin: 0; font-size: 12px; color: var(--muted); }
+    .corner-quantity input { width: 80px; }
+    .item-pricing { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .price-display { font-size: 13px; color: var(--muted); }
+    .total-price { width: 100%; font-weight: 700; color: var(--ink); font-size: 15px; }
+    #add-screen { margin-top: 4px; padding: 9px 16px; border: 1px solid #b6b6b2; border-radius: 3px; background: #f7f7f5; color: var(--ink); }
+    #add-screen:hover { background: #ebebe7; border-color: #888; }
+    .summary { position: sticky; top: 24px; padding-left: 24px; border-left: 1px solid var(--border); }
+    .summary h2 { margin-bottom: 12px; }
+    .summary p { margin: 0; padding: 10px 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #summary-quantity { border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    #summary-grand { border-top: 2px solid var(--ink); margin-top: 10px; padding-top: 14px; color: var(--ink); font-size: 19px; font-weight: 700; }
+    button[type="submit"] { width: 100%; margin-top: 20px; padding: 12px 16px; background: var(--accent); color: #fff; border: 0; border-radius: 3px; }
+    button[type="submit"]:hover { background: #971625; }
+    .summary .helper { padding: 0; margin-top: 12px; font-size: 12px; line-height: 1.6; }
+    .page-footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12px; }
 
-    header img {
-      max-height: 80px;
-      display: block;
-      margin: 0 auto 0.5rem;
+    @media (max-width: 800px) {
+      .page-header { flex-wrap: wrap; }
+      .form-layout { grid-template-columns: minmax(0, 1fr); }
+      .summary { position: static; padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid var(--border); }
     }
-
-    label {
-      display: block;
-      margin-top: 1rem;
-      font-weight: bold;
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: 0.5rem;
-      margin-top: 0.25rem;
-      border: 1px solid #999;
-      border-radius: 4px;
-      box-sizing: border-box;
-    }
-
-    .screen-group {
-      border: 1px dashed #aaa;
-      padding: 1rem;
-      margin-top: 1rem;
-      position: relative;
-      border-radius: 4px;
-      background: #fff;
-    }
-
-    .remove-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: #dc3545;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 0.25rem 0.5rem;
-      cursor: pointer;
-    }
-
-    .price-display {
-      margin-top: 0.5rem;
-      font-weight: bold;
-    }
-
-    #add-screen {
-      margin-top: 1rem;
-      padding: 0.5rem 1rem;
-      cursor: pointer;
-    }
-
-    .summary {
-      margin-top: 1.5rem;
-      padding: 1rem;
-      background: #fff;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-    }
-
-    .summary p {
-      margin: 0.5rem 0;
-      font-weight: bold;
-    }
-
-    button[type="submit"] {
-      margin: 1.5rem auto 0;
-      display: block;
-      padding: 0.75rem 1.5rem;
-      background: #dc3545;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    .disclaimer {
-      margin: 1rem 0;
-      font-style: italic;
-      text-align: center;
-    }
-
-    hr {
-      margin: 1rem 0;
+    @media (max-width: 480px) {
+      body { padding: 24px 14px; }
+      .page-header { gap: 16px; }
+      .page-header img { width: auto; height: 70px; }
+      .form-layout { padding: 18px; }
+      .field-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     }
   </style>
 </head>
 
 <body>
   <div class="container">
-    <header>
+    <header class="page-header">
       <img src="ace-logo.png" alt="ACE Logo">
-      <h1>Screen Repair Form</h1>
+      <div>
+        <!-- <p class="store-name">Edgebrook Ace Hardware</p> -->
+        <h1>Screen repair form</h1>
+      </div>
     </header>
-    <div style="margin-bottom: 1rem; background: #ffffe0; padding: 1rem; border: 1px solid #ccc; border-radius: 6px;">
-      <strong>Instructions:</strong>
-      <ul style="margin-top: 0.5rem; padding-left: 1.2rem;">
+    <details class="instructions">
+      <summary>Staff instructions</summary>
+      <ul>
         <li>Double-check all measurements before submitting!</li>
         <li>Please hand both the Customer & Store copies to the customer.</li>
         <li>Instruct them that they will keep one, and we will keep one.</li>
@@ -140,33 +122,53 @@
         <li><strong>Any repairs done to the frame (corners, unbending sides, etc.) need a screen replacement as
             well</strong></li>
       </ul>
-    </div>
+    </details>
 
-    <form id="repairForm">
-      <label>Date</label>
+    <form id="repairForm" class="form-layout">
+      <div class="form-main">
+      <section class="panel" aria-labelledby="customer-heading">
+        <div class="section-heading"><h2 id="customer-heading">Customer information</h2></div>
+        <div class="field-grid">
+        <div class="field">
+      <label for="repair-date">Date</label>
       <input id="repair-date" type="date" name="date" required>
-      <label>Employee ID</label>
+        </div>
+        <div class="field">
+      <label for="employee-id">Employee ID</label>
       <input id="employee-id" type="text" name="employeeId" placeholder="e.g 52" required>
-      <div id="employee-name-display" style="margin-top:0.5rem;font-weight:bold;">
+      <div id="employee-name-display" class="helper" aria-live="polite">
         Employee: -
       </div>
-      <label>Customer Full Name</label>
-      <input type="text" name="customerName" placeholder="e.g. Jane Doe" required>
-      <label>Phone Number</label>
+        </div>
+        <div class="field">
+      <label for="customer-name">Customer full name</label>
+      <input id="customer-name" type="text" name="customerName" autocomplete="name" placeholder="e.g. Jane Doe" required>
+        </div>
+        <div class="field">
+      <label for="phone-input">Phone number</label>
       <input id="phone-input" type="tel" name="phoneNumber" placeholder="e.g. (555) 123-4567" required>
-
+        </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="items-heading">
+        <div class="section-heading"><h2 id="items-heading">Repairs</h2></div>
       <div id="screens-container">
         <div class="screen-group" id="screen-template">
-          <button type="button" class="remove-btn">×</button>
-          <label>Screen Width (inches)</label>
+          <p class="item-heading">Screen / glass</p>
+          <button type="button" class="remove-btn" aria-label="Remove repair item">Remove</button>
+          <div class="field-grid">
+          <label>Width (inches)
           <input type="number" name="screenWidth" min="0" step="0.1" placeholder="24" required>
-          <label>Screen Height (inches)</label>
+          </label>
+          <label>Height (inches)
           <input type="number" name="screenHeight" min="0" step="0.1" placeholder="30" required>
-          <label>Quantity</label>
+          </label>
+          <label>Quantity
           <input type="number" name="quantity" min="1" step="1" placeholder="1" required>
-          <label>Material</label>
+          </label>
+          <label>Material
           <select name="material" required>
-            <option value="" disabled selected>~~Select Material~~</option>
+            <option value="" disabled selected>Select material</option>
             <option>Silver Fiber</option>
             <option>Black Fiber</option>
             <option>Silver Aluminum</option>
@@ -176,28 +178,43 @@
             <option>DS Glass</option>
             <option>Plexiglass</option>
           </select>
-          <label><input type="checkbox" name="addCorners"> Add Corners ($7 each)</label>
+          </label>
+          </div>
+          <div class="corners-row">
+          <label class="checkbox-label"><input type="checkbox" name="addCorners"> Add Corners ($7 each)</label>
+          <label class="corner-quantity">Quantity
           <input type="number" name="cornerQty" min="0" step="1" placeholder="0" disabled>
+          </label>
+          </div>
+          <div class="item-pricing">
           <div class="price-display unit-price">Unit: $0.00</div>
           <div class="price-display corner-price">Corners: $0.00</div>
           <div class="price-display total-price">Total: $0.00</div>
+          </div>
         </div>
       </div>
 
-      <button type="button" id="add-screen">Add Another Screen</button>
-      <label>Notes</label>
-      <textarea name="notes" placeholder="Any special instructions or comments"></textarea>
+      <button type="button" id="add-screen">+ Add another screen</button>
+      </section>
+      <section class="panel" aria-labelledby="notes-heading">
+        <div class="section-heading"><h2 id="notes-heading">Notes</h2></div>
+      <label for="repair-notes">Notes <span class="helper">(optional)</span></label>
+      <textarea id="repair-notes" name="notes" placeholder="Damage or special instructions"></textarea>
+      </section>
+      </div>
 
-      <div class="summary">
+      <aside class="summary panel" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Order total</h2>
         <p id="summary-quantity">Total Repairs: 0</p>
         <p id="summary-screen-total">Repair Total: $0.00</p>
         <p id="summary-labor">Labor Charge: $0.00</p>
         <p id="summary-tax">Tax: $0.00</p>
         <p id="summary-grand">Grand Total: $0.00</p>
-      </div>
-
-      <button type="submit">Generate Form</button>
+      <button type="submit">Create repair ticket</button>
+      <p class="helper">Store and customer copies open in a new tab. Allow popups if prompted.</p>
+      </aside>
     </form>
+    <footer class="page-footer">Edgebrook Ace Hardware · 5423 W. Devon Ave · (773) 775-7205</footer>
   </div>
 
   <script>
@@ -491,6 +508,12 @@
         })();
 
 
+        function receiptText(value) {
+          return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+          })[char]);
+        }
+
         let buildReceipt = (label) => {
           let rows = '';
           screensContainer.querySelectorAll('.screen-group').forEach((g, i) => {
@@ -500,19 +523,19 @@
             const mat = g.querySelector('[name="material"]').value;
             const unitText = g.querySelector('.unit-price').textContent;
             const sku = g.dataset.sku || "";
-            const unitLabor = parseFloat(g.dataset.labor) || 0;
             const cornerQty = parseInt(g.querySelector('[name="cornerQty"]').value) || 0;
             const cornerCost = parseFloat(g.querySelector('.corner-price').textContent.split('$')[1]) || 0;
             const totalText = g.querySelector('.total-price').textContent;
-            rows += `<tr><th>Screen ${i + 1}</th><td>
-        Size: ${w}" × ${h}"<br>
-        Quantity: ${q}<br>
-        Material: ${mat}${sku ? ` (SKU: ${sku})` : ""}<br>
-        ${unitText}<br>
-        Corners Quantity: ${cornerQty}<br>
-        Corners Cost: $${cornerCost.toFixed(2)}<br>
-        ${totalText}
-      </td></tr>`;
+            rows += `<tr>
+              <th scope="row">Screen ${i + 1}
+                <span class="item-detail">${receiptText(w)}" × ${receiptText(h)}" · ${receiptText(mat)}</span>
+                ${sku ? `<span class="item-detail">SKU ${receiptText(sku)}</span>` : ""}
+                <span class="item-detail">${receiptText(unitText)}</span>
+                ${cornerQty || cornerCost ? `<span class="item-detail">Corners: ${cornerQty} · $${cornerCost.toFixed(2)}</span>` : ""}
+              </th>
+              <td class="quantity">${q}</td>
+              <td class="amount">${receiptText(totalText.replace(/^Total:\s*/, ""))}</td>
+            </tr>`;
           });
 
           const totalQty = sumQty.textContent.split(': ')[1];
@@ -522,32 +545,43 @@
           const grandTotal = sumGrand.textContent.split('$')[1];
 
           return `
-      <div class="output-container">
-        <header>
+      <article class="output-container" aria-label="${label}">
+        <header class="receipt-header">
           <img src="ace-logo.png" alt="ACE Logo">
-          <h2>Screen Repair Details — <span>${label}</span></h2>
-          <p style="text-align:center;font-style:italic;">5423 W. Devon Ave | (773) 775-7205</p>
+          <p class="store-contact">5423 W. Devon Ave · (773) 775-7205</p>
+          <div class="receipt-title"><h1>Screen repair</h1><span class="copy-label">${label}</span></div>
         </header>
-        <table>
-          <tr><th>Date</th><td>${date}</td></tr>
-          <tr><th>Employee</th><td>${employeeName ? employeeName : "-"} (ID: ${form.get('employeeId') || "-"})</td></tr>
-          <tr><th>Customer</th><td>${name}</td></tr>
-          <tr><th>Phone</th><td>${phone}</td></tr>
-          <tr><th>Notes</th><td>${notes}</td></tr>
-          ${rows}
-          <tr><th>Total Repairs</th><td>${totalQty}</td></tr>
-          <tr><th>Repair Total</th><td>$${screenTotal}</td></tr>
-          <tr><th>Labor Charge</th><td>$${laborTotal}</td></tr>
-          <tr><th>Tax</th><td>$${taxTotal}</td></tr>
-          <tr><th>Grand Total</th><td>$${grandTotal}</td></tr>
+        <dl class="customer-details">
+          <div><dt>Customer</dt><dd>${receiptText(name)}</dd></div>
+          <div><dt>Date</dt><dd>${receiptText(date)}</dd></div>
+          <div><dt>Phone</dt><dd>${receiptText(phone)}</dd></div>
+          <div><dt>Employee</dt><dd>${receiptText(employeeName || "-")} (ID: ${receiptText(form.get('employeeId') || "-")})</dd></div>
+        </dl>
+        <table class="items">
+          <caption>Repair items</caption>
+          <thead><tr><th scope="col">Description</th><th scope="col" class="quantity">Qty</th><th scope="col" class="amount">Amount</th></tr></thead>
+          <tbody>${rows}</tbody>
         </table>
+        <div class="receipt-bottom">
+          <section class="receipt-notes"><h2>Notes</h2><p>${notes ? receiptText(notes) : "No additional instructions."}</p></section>
+          <table class="totals">
+            <caption>Order totals</caption>
+            <tbody>
+              <tr><th scope="row">Total repairs</th><td>${totalQty}</td></tr>
+              <tr><th scope="row">Repair total</th><td>$${screenTotal}</td></tr>
+              <tr><th scope="row">Labor</th><td>$${laborTotal}</td></tr>
+              <tr><th scope="row">Tax</th><td>$${taxTotal}</td></tr>
+              <tr class="grand-total"><th scope="row">Grand total</th><td>$${grandTotal}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="receipt-footer">
         <p class="disclaimer">
-          Please allow for 7-10 days for all screens and windows, we will call if finished early. 
-          We are not responsible for screens or windows 30 days after repair</p>
-        <hr>
+          Please allow 7–10 days for screens and windows. We will call if finished early.
+          We are not responsible for screens or windows 30 days after repair.</p>
         <p class="thanks">Thank you for your business!</p>
-      </div>
-      <hr style="margin:2rem 0;">
+        </footer>
+      </article>
     `;
         };
 
@@ -557,16 +591,51 @@
           return;
         }
         newWin.document.write(`
-    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Repair Details</title>
+    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screen repair ticket</title>
     <style>
-      body { font-family: Arial, sans-serif; background: #f9f9f9; margin: 0; padding: 2rem; }
-      .output-container { margin: 0 auto; max-width: 600px; background: #fff; padding: 1rem; border: 2px solid #333; border-radius: 6px; }
-      header img { max-height: 80px; margin: 0 auto 0.5rem; display: block; }
-      h2 { text-align: center; }
+      * { box-sizing: border-box; }
+      body { font-family: Arial, Helvetica, sans-serif; color: #252525; background: #eeeeeb; margin: 0; padding: 32px 16px; font-size: 14px; line-height: 1.45; }
+      .output-container { max-width: 760px; margin: 0 auto 32px; padding: 36px; background: #fff; border: 1px solid #d6d6d2; }
+      header img { display: block; width: 340px; max-width: 100%; height: auto; margin: 0 auto 8px; }
+      .store-contact { text-align: center; margin: 0 0 24px; color: #555; font-size: 12px; }
+      .receipt-title { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 2px solid #252525; padding-bottom: 12px; }
+      h1 { font-size: 24px; line-height: 1.2; margin: 0; }
+      .copy-label { font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .customer-details { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin: 24px 0; }
+      .customer-details div { min-width: 0; }
+      dt { color: #555; font-size: 12px; margin-bottom: 3px; }
+      dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
       table { width: 100%; border-collapse: collapse; }
-      th, td { text-align: left; padding: .75rem; border-bottom: 1px solid #ccc; }
-      th { background: #f2f2f2; width: 35%; }
-      .disclaimer, .thanks { text-align: center; font-style: italic; }
+      caption { text-align: left; font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+      .items thead th { padding: 8px 0; border-top: 1px solid #aaa; border-bottom: 1px solid #aaa; font-size: 12px; text-align: left; }
+      .items tbody th, .items tbody td { padding: 14px 0; border-bottom: 1px solid #ddd; vertical-align: top; text-align: left; }
+      .items tbody th { font-weight: 600; overflow-wrap: anywhere; }
+      .item-detail { display: block; margin-top: 4px; color: #555; font-size: 12px; font-weight: 400; }
+      .items .quantity { width: 48px; text-align: center; }
+      .items .amount { width: 100px; text-align: right; white-space: nowrap; }
+      .amount, .totals td { font-variant-numeric: tabular-nums; }
+      .receipt-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; margin-top: 24px; }
+      .receipt-notes h2 { margin: 0 0 8px; font-size: 14px; }
+      .receipt-notes p { margin: 0; color: #555; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .totals caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .totals th, .totals td { padding: 5px 0; text-align: left; font-weight: 400; }
+      .totals td { text-align: right; white-space: nowrap; }
+      .totals .grand-total th, .totals .grand-total td { padding-top: 12px; border-top: 2px solid #252525; font-weight: 700; font-size: 17px; }
+      .receipt-footer { border-top: 1px solid #aaa; margin-top: 28px; padding-top: 14px; }
+      .disclaimer { font-size: 20px; font-weight: 700; line-height: 1.5; color: #252525; margin: 0; }
+      .thanks { font-size: 12px; font-weight: 600; margin: 12px 0 0; }
+      @media screen and (max-width: 540px) {
+        .output-container { padding: 20px; }
+        .receipt-bottom { grid-template-columns: 1fr; gap: 20px; }
+      }
+      @page { size: auto; margin: 0.6in; }
+      @media print {
+        body { background: #fff; padding: 0; font-size: 10pt; }
+        .output-container { max-width: none; margin: 0; padding: 0; border: 0; }
+        .output-container + .output-container { break-before: page; }
+        .receipt-header, .customer-details, tr, .receipt-bottom, .receipt-footer { break-inside: avoid; }
+        thead { display: table-header-group; }
+      }
     </style>
     </head><body>
       ${buildReceipt("Store Copy")}
