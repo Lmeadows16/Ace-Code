@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Screen Repair Form</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Blade &amp; Screen Service Form</title>
   <style>
     :root {
       color-scheme: light;
@@ -72,8 +73,12 @@
     .item-pricing { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
     .price-display { font-size: 13px; color: var(--muted); }
     .total-price { width: 100%; font-weight: 700; color: var(--ink); font-size: 15px; }
-    #add-screen { margin-top: 4px; padding: 9px 16px; border: 1px solid #b6b6b2; border-radius: 3px; background: #f7f7f5; color: var(--ink); }
-    #add-screen:hover { background: #ebebe7; border-color: #888; }
+    .add-item { margin-top: 4px; padding: 9px 16px; border: 1px solid #b6b6b2; border-radius: 3px; background: #f7f7f5; color: var(--ink); }
+    .add-item:hover { background: #ebebe7; border-color: #888; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    [hidden] { display: none !important; }
+    .form-status { margin: 0 0 16px; color: var(--accent); }
+    button:disabled { cursor: wait; opacity: .6; }
     .summary { position: sticky; top: 24px; padding-left: 24px; border-left: 1px solid var(--border); }
     .summary h2 { margin-bottom: 12px; }
     .summary p { margin: 0; padding: 10px 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -105,18 +110,19 @@
       <img src="ace-logo.png" alt="ACE Logo">
       <div>
         <!-- <p class="store-name">Edgebrook Ace Hardware</p> -->
-        <h1>Screen repair form</h1>
+        <h1>Blade &amp; screen service</h1>
       </div>
     </header>
     <details class="instructions">
       <summary>Staff instructions</summary>
       <ul>
-        <li>Double-check all measurements before submitting!</li>
+        <li>Double-check screen measurements and blade/tool types before submitting.</li>
         <li>Please hand both the Customer & Store copies to the customer.</li>
         <li>Instruct them that they will keep one, and we will keep one.</li>
         <li>Write their first and last name, as well as how many screens they have on a piece of masking tape and stick
           it to the each screen in their service.</li>
         <li>E.g. "Joe Smith 1/2" etc.</li>
+        <li>For sharpening, select the correct tool and size. Prices are per item. Enter an agreed price for tools marked “quote required.”</li>
         <li>If the screen needs corners replaced, tell the customer (if they don't ask for it) and check corners box in
           the screen container. Then update the quantity.</li>
         <li><strong>Any repairs done to the frame (corners, unbending sides, etc.) need a screen replacement as
@@ -124,6 +130,7 @@
       </ul>
     </details>
 
+    <p id="form-status" class="form-status" role="status" hidden></p>
     <form id="repairForm" class="form-layout">
       <div class="form-main">
       <section class="panel" aria-labelledby="customer-heading">
@@ -151,9 +158,11 @@
         </div>
       </section>
       <section class="panel" aria-labelledby="items-heading">
-        <div class="section-heading"><h2 id="items-heading">Repairs</h2></div>
-      <div id="screens-container">
-        <div class="screen-group" id="screen-template">
+        <div class="section-heading"><h2 id="items-heading">Service items</h2></div>
+      <p id="service-empty-state" class="helper">Choose a service below to add the first item.</p>
+      <div id="screens-container"></div>
+      <template id="screen-template">
+        <div class="screen-group" data-service-type="screen">
           <p class="item-heading">Screen / glass</p>
           <button type="button" class="remove-btn" aria-label="Remove repair item">Remove</button>
           <div class="field-grid">
@@ -181,7 +190,7 @@
           </label>
           </div>
           <div class="corners-row">
-          <label class="checkbox-label"><input type="checkbox" name="addCorners"> Add Corners ($7 each)</label>
+          <label class="checkbox-label"><input type="checkbox" name="addCorners"> <span class="corner-label">Add Corners ($7 each)</span></label>
           <label class="corner-quantity">Quantity
           <input type="number" name="cornerQty" min="0" step="1" placeholder="0" disabled>
           </label>
@@ -192,9 +201,12 @@
           <div class="price-display total-price">Total: $0.00</div>
           </div>
         </div>
-      </div>
+      </template>
 
-      <button type="button" id="add-screen">+ Add another screen</button>
+      <div class="item-actions">
+        <button type="button" id="add-screen" class="add-item">+ Add screen / glass</button>
+        <button type="button" id="add-blade" class="add-item">+ Add blade / tool</button>
+      </div>
       </section>
       <section class="panel" aria-labelledby="notes-heading">
         <div class="section-heading"><h2 id="notes-heading">Notes</h2></div>
@@ -206,16 +218,40 @@
       <aside class="summary panel" aria-labelledby="summary-heading">
         <h2 id="summary-heading">Order total</h2>
         <p id="summary-quantity">Total Repairs: 0</p>
-        <p id="summary-screen-total">Repair Total: $0.00</p>
+        <p id="summary-screen-total">Service Subtotal: $0.00</p>
         <p id="summary-labor">Labor Charge: $0.00</p>
         <p id="summary-tax">Tax: $0.00</p>
         <p id="summary-grand">Grand Total: $0.00</p>
-      <button type="submit">Create repair ticket</button>
+      <button type="submit">Create service ticket</button>
       <p class="helper">Store and customer copies open in a new tab. Allow popups if prompted.</p>
       </aside>
     </form>
     <footer class="page-footer">Edgebrook Ace Hardware · 5423 W. Devon Ave · (773) 775-7205</footer>
   </div>
+
+  <template id="blade-template">
+    <div class="screen-group" data-service-type="blade">
+      <p class="item-heading">Blade / tool sharpening</p>
+      <button type="button" class="remove-btn" aria-label="Remove sharpening item">Remove</button>
+      <div class="field-grid">
+        <label>Tool / size
+          <select name="bladeService" required>
+            <option value="" disabled selected>Select tool</option>
+          </select>
+        </label>
+        <label>Quantity
+          <input type="number" name="quantity" min="1" step="1" value="1" required>
+        </label>
+        <label class="quote-field" hidden>Quoted price per item ($)
+          <input type="number" name="quotedPrice" min="0" step="0.01" placeholder="Enter agreed price" disabled>
+        </label>
+      </div>
+      <div class="item-pricing">
+        <div class="price-display unit-price">Sharpening: select a tool</div>
+        <div class="price-display total-price">Total: $0.00</div>
+      </div>
+    </div>
+  </template>
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
@@ -224,10 +260,23 @@
 
       async function loadPricing() {
         const res = await fetch("/.netlify/functions/pricing_get", { cache: "no-store" });
+        if (!res.ok) throw new Error("Pricing request failed");
         PRICING = await res.json();
+        if (!Array.isArray(PRICING.bladeServices)) throw new Error("Blade pricing is missing");
       }
 
-      await loadPricing();
+      const statusMessage = document.getElementById('form-status');
+      const submitButton = document.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      try {
+        await loadPricing();
+      } catch (err) {
+        console.error(err);
+        statusMessage.textContent = "Unable to load pricing. Check the Netlify connection and run the Supabase blade services migration, then reload.";
+        statusMessage.hidden = false;
+        return;
+      }
+      submitButton.disabled = false;
 
       // Auto-populate date
       const today = new Date();
@@ -287,6 +336,8 @@
 
       const SCREEN_PRESETS = PRICING.screenPresets;
       const GLASS_PRESETS = PRICING.glassPresets;
+      const BLADE_SERVICES = PRICING.bladeServices;
+      const roundMoney = amount => Math.round((amount + Number.EPSILON) * 100) / 100;
 
       function nearestSize(presets, w, h) {
         let best = presets[0];
@@ -301,7 +352,9 @@
       }
 
       const screensContainer = document.getElementById('screens-container');
-      const template = document.getElementById('screen-template');
+      // Templates are inert: no service fields exist until an employee adds one.
+      const template = document.getElementById('screen-template').content.firstElementChild;
+      const emptyState = document.getElementById('service-empty-state');
       const sumQty = document.getElementById('summary-quantity');
       const sumScr = document.getElementById('summary-screen-total');
       const sumLab = document.getElementById('summary-labor');
@@ -309,26 +362,49 @@
       const sumGrand = document.getElementById('summary-grand');
 
       function updateSummary() {
-        let totalQty = 0, materialsAndCorners = 0, laborSum = 0;
+        emptyState.hidden = screensContainer.children.length > 0;
+        let totalQty = 0, materialsAndCorners = 0, laborSum = 0, taxableSubtotal = 0;
 
         screensContainer.querySelectorAll('.screen-group').forEach(g => {
           const qty = parseInt(g.querySelector('[name="quantity"]').value) || 0;
-          const lineTotal = parseFloat(g.querySelector('.total-price').textContent.split('$')[1]) || 0;
+          const lineTotal = Number(g.dataset.total) || 0;
           const unitLabor = parseFloat(g.dataset.labor) || 0;
           totalQty += qty;
           materialsAndCorners += lineTotal;
+          if (g.dataset.serviceType !== 'blade') taxableSubtotal += lineTotal;
           laborSum += unitLabor * qty;
         });
-        const subtotal = materialsAndCorners;
-        const tax = subtotal * TAX_RATE;
+        const subtotal = roundMoney(materialsAndCorners);
+        const tax = roundMoney(roundMoney(taxableSubtotal) * TAX_RATE);
         sumQty.textContent = `Total Repairs: ${totalQty}`;
-        sumScr.textContent = `Repair Total: $${(subtotal - laborSum).toFixed(2)}`;
+        sumScr.textContent = `Service Subtotal: $${(subtotal - laborSum).toFixed(2)}`;
         sumLab.textContent = `Labor Charge: $${(laborSum).toFixed(2)}`;
         sumTax.textContent = `Tax: $${tax.toFixed(2)}`;
         sumGrand.textContent = `Grand Total: $${(subtotal + tax).toFixed(2)}`;
       }
 
       function updatePrices(g) {
+        if (g.dataset.serviceType === 'blade') {
+          const service = BLADE_SERVICES.find(b => b.id === g.querySelector('[name="bladeService"]').value);
+          const quoteInput = g.querySelector('[name="quotedPrice"]');
+          const needsQuote = Boolean(service && service.price === null);
+          g.querySelector('.quote-field').hidden = !needsQuote;
+          quoteInput.disabled = !needsQuote;
+          quoteInput.required = needsQuote;
+          const price = service ? (needsQuote ? Number(quoteInput.value) : service.price) : 0;
+          const unitPrice = Number.isFinite(price) && price >= 0 ? roundMoney(price) : 0;
+          const qty = parseInt(g.querySelector('[name="quantity"]').value, 10) || 0;
+          g.dataset.unitPrice = unitPrice;
+          // Sharpening is a single service fee, not a fee plus extra labor.
+          g.dataset.labor = 0;
+          g.dataset.total = roundMoney(unitPrice * qty);
+          g.querySelector('.unit-price').textContent = !service ? "Sharpening: select a tool" :
+            needsQuote && quoteInput.value === "" ? "Sharpening: quote required" :
+            `Sharpening: $${unitPrice.toFixed(2)} each`;
+          g.querySelector('.total-price').textContent = `Total: $${Number(g.dataset.total).toFixed(2)}`;
+          updateSummary();
+          return;
+        }
         const w = parseFloat(g.querySelector('[name="screenWidth"]').value) || 0;
         const h = parseFloat(g.querySelector('[name="screenHeight"]').value) || 0;
         const qty = parseInt(g.querySelector('[name="quantity"]').value) || 0;
@@ -352,6 +428,7 @@
         }
 
         // Save for summary
+        g.dataset.unitPrice = unitCost;
         g.dataset.labor = unitLabor;
         g.dataset.sku = sku;
 
@@ -369,7 +446,8 @@
         g.querySelector('.corner-price').textContent = `Corners: $${cornerCost.toFixed(2)}`;
 
         // Total (material only + corners) — labor stays separate in summary
-        const total = (unitCost + unitLabor) * qty + cornerCost;
+        const total = roundMoney((unitCost + unitLabor) * qty + cornerCost);
+        g.dataset.total = total;
         g.querySelector('.total-price').textContent = `Total: $${total.toFixed(2)}`;
 
         updateSummary();
@@ -377,30 +455,49 @@
 
       function attachEvents(g) {
         if (!g) return;
-        ['screenWidth', 'screenHeight', 'quantity', 'cornerQty'].forEach(name => {
-          const el = g.querySelector(`[name="${name}"]`);
-          if (el) el.addEventListener('input', () => updatePrices(g));
+        g.addEventListener('input', () => updatePrices(g));
+        g.addEventListener('change', event => {
+          if (event.target.name === 'bladeService') g.querySelector('[name="quotedPrice"]').value = "";
+          updatePrices(g);
         });
-        g.querySelector('[name="material"]').addEventListener('change', () => updatePrices(g));
-        g.querySelector('[name="addCorners"]').addEventListener('change', () => updatePrices(g));
+        const cornerLabel = g.querySelector('.corner-label');
+        if (cornerLabel) cornerLabel.textContent = `Add Corners ($${Number(CORNER_PRICE).toFixed(2)} each)`;
         g.querySelector('.remove-btn').addEventListener('click', () => {
-          if (screensContainer.children.length > 1) {
-            g.remove();
-            updateSummary();
-          }
+          g.remove();
+          updateSummary();
         });
         updatePrices(g);
       }
 
-      attachEvents(template);
+      updateSummary();
       document.getElementById('add-screen').addEventListener('click', () => {
         const clone = template.cloneNode(true);
-        clone.removeAttribute('id');
         screensContainer.appendChild(clone);
         attachEvents(clone);
+        clone.querySelector('input').focus();
+      });
+      document.getElementById('add-blade').addEventListener('click', () => {
+        const group = document.getElementById('blade-template').content.firstElementChild.cloneNode(true);
+        const select = group.querySelector('[name="bladeService"]');
+        BLADE_SERVICES.forEach(service => {
+          const option = document.createElement('option');
+          option.value = service.id;
+          option.textContent = `${service.name} — ${service.price === null ? "quote required" : `$${service.price.toFixed(2)}`}`;
+          select.appendChild(option);
+        });
+        screensContainer.appendChild(group);
+        attachEvents(group);
+        select.focus();
       });
 
-      document.getElementById('repairForm').addEventListener('submit', e => {
+      document.getElementById('repairForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (submitButton.disabled) return;
+        if (!screensContainer.children.length) {
+          alert("Add a screen / glass or blade / tool service before creating a ticket.");
+          document.getElementById('add-screen').focus();
+          return;
+        }
         if (!e.target.checkValidity()) {
           e.target.reportValidity();
           return;
@@ -416,8 +513,6 @@
           const m = String(text || "").match(/\$([0-9]+(?:\.[0-9]{1,2})?)/);
           return m ? parseFloat(m[1]) : 0;
         }
-
-        e.preventDefault();
 
         const form = new FormData(e.target);
         const notes = form.get('notes');
@@ -452,6 +547,19 @@
 
         const items = [];
         screensContainer.querySelectorAll('.screen-group').forEach((g) => {
+          if (g.dataset.serviceType === 'blade') {
+            const service = BLADE_SERVICES.find(b => b.id === g.querySelector('[name="bladeService"]').value);
+            items.push({
+              service_type: "blade",
+              blade_service_id: service.id,
+              tool_name: service.name,
+              width: 0, height: 0, material: "", sku: null,
+              quantity: Number(g.querySelector('[name="quantity"]').value),
+              unit_price: Number(g.dataset.unitPrice), unit_labor: 0,
+              corner_qty: 0, corner_cost: 0, line_total: Number(g.dataset.total)
+            });
+            return;
+          }
           const w = parseFloat(g.querySelector('[name="screenWidth"]').value) || 0;
           const h = parseFloat(g.querySelector('[name="screenHeight"]').value) || 0;
           const q = parseInt(g.querySelector('[name="quantity"]').value) || 0;
@@ -467,6 +575,9 @@
           const lineTotal = moneyFromText(g.querySelector('.total-price')?.textContent || "Total: $0");
 
           items.push({
+            service_type: "screen",
+            blade_service_id: null,
+            tool_name: null,
             width: w,
             height: h,
             quantity: q,
@@ -480,32 +591,39 @@
           });
         });
 
-        // fetch("/.netlify/functions/repairs_create", {
-        //   method: "POST",
-        //   headers: { "Content-Type": "application/json" },
-        //   body: JSON.stringify({ repair, items })
-        // }).catch(err => console.error("History save failed: ", err));
-
-        (async () => {
-          try {
-            console.log("REPAIR PAYLOAD SENDING: ", repair);
-            const res = await fetch("/.netlify/functions/repairs_create", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ repair, items })
-            });
-
-            const text = await res.text();
-            if (!res.ok) {
-              console.error("repairs_create failed:", res.status, text);
-              alert("History save failed — open console for details.");
-            } else {
-              console.log("repairs_create ok:", text);
-            }
-          } catch (err) {
-            console.error("History save NETWORK failed:", err);
+        // Open synchronously so popup blockers don't reject the receipt after saving.
+        const newWin = window.open('', '_blank');
+        if (!newWin) {
+          alert("Popup blocked. Allow popups for this site to create the service ticket.");
+          return;
+        }
+        newWin.document.body.textContent = "Saving service ticket…";
+        submitButton.disabled = true;
+        // Keep the receipt snapshot stable while its database save is in flight.
+        const lockedControls = [...e.target.querySelectorAll('input, select, textarea, button')]
+          .filter(control => !control.disabled);
+        lockedControls.forEach(control => { control.disabled = true; });
+        statusMessage.hidden = true;
+        try {
+          const res = await fetch("/.netlify/functions/repairs_create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repair, items })
+          });
+          if (!res.ok) {
+            console.error("Ticket save failed:", res.status, await res.text());
+            throw new Error("Ticket save failed");
           }
-        })();
+        } catch (err) {
+          console.error(err);
+          newWin.close();
+          statusMessage.textContent = "Ticket could not be saved. Your entries have been kept. Check the connection and Supabase migration before retrying. If pricing changed, reload the form.";
+          statusMessage.hidden = false;
+          return;
+        } finally {
+          lockedControls.forEach(control => { control.disabled = false; });
+          submitButton.disabled = false;
+        }
 
 
         function receiptText(value) {
@@ -517,6 +635,17 @@
         let buildReceipt = (label) => {
           let rows = '';
           screensContainer.querySelectorAll('.screen-group').forEach((g, i) => {
+            if (g.dataset.serviceType === 'blade') {
+              const item = items[i];
+              rows += `<tr>
+                <th scope="row">${receiptText(item.tool_name)}
+                  <span class="item-detail">Sharpening · $${item.unit_price.toFixed(2)} each</span>
+                </th>
+                <td class="quantity">${item.quantity}</td>
+                <td class="amount">$${item.line_total.toFixed(2)}</td>
+              </tr>`;
+              return;
+            }
             const w = g.querySelector('[name="screenWidth"]').value;
             const h = g.querySelector('[name="screenHeight"]').value;
             const q = parseInt(g.querySelector('[name="quantity"]').value) || 0;
@@ -549,7 +678,7 @@
         <header class="receipt-header">
           <img src="ace-logo.png" alt="ACE Logo">
           <p class="store-contact">5423 W. Devon Ave · (773) 775-7205</p>
-          <div class="receipt-title"><h1>Screen repair</h1><span class="copy-label">${label}</span></div>
+          <div class="receipt-title"><h1>Blade &amp; screen service</h1><span class="copy-label">${label}</span></div>
         </header>
         <dl class="customer-details">
           <div><dt>Customer</dt><dd>${receiptText(name)}</dd></div>
@@ -558,7 +687,7 @@
           <div><dt>Employee</dt><dd>${receiptText(employeeName || "-")} (ID: ${receiptText(form.get('employeeId') || "-")})</dd></div>
         </dl>
         <table class="items">
-          <caption>Repair items</caption>
+           <caption>Service items</caption>
           <thead><tr><th scope="col">Description</th><th scope="col" class="quantity">Qty</th><th scope="col" class="amount">Amount</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
@@ -568,7 +697,7 @@
             <caption>Order totals</caption>
             <tbody>
               <tr><th scope="row">Total repairs</th><td>${totalQty}</td></tr>
-              <tr><th scope="row">Repair total</th><td>$${screenTotal}</td></tr>
+              <tr><th scope="row">Service subtotal</th><td>$${screenTotal}</td></tr>
               <tr><th scope="row">Labor</th><td>$${laborTotal}</td></tr>
               <tr><th scope="row">Tax</th><td>$${taxTotal}</td></tr>
               <tr class="grand-total"><th scope="row">Grand total</th><td>$${grandTotal}</td></tr>
@@ -576,22 +705,19 @@
           </table>
         </div>
         <footer class="receipt-footer">
-        <p class="disclaimer">
+        ${items.some(item => item.service_type === 'screen') ? `<p class="disclaimer">
           Please allow 7–10 days for screens and windows. We will call if finished early.
-          We are not responsible for screens or windows 30 days after repair.</p>
+          We are not responsible for screens or windows 30 days after repair.</p>` : ""}
+        ${items.some(item => item.service_type === 'blade') ? `<p class="disclaimer">Blade / tool sharpening: we will call when your items are ready.</p>` : ""}
         <p class="thanks">Thank you for your business!</p>
         </footer>
       </article>
     `;
         };
 
-        const newWin = window.open('', '_blank');
-        if (!newWin) {
-          alert("Popup blocked. Allow popups for thgis site to generate the form");
-          return;
-        }
+        newWin.document.open();
         newWin.document.write(`
-    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screen repair ticket</title>
+    <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Service ticket</title>
     <style>
       * { box-sizing: border-box; }
       body { font-family: Arial, Helvetica, sans-serif; color: #252525; background: #eeeeeb; margin: 0; padding: 32px 16px; font-size: 14px; line-height: 1.45; }
@@ -623,6 +749,7 @@
       .totals .grand-total th, .totals .grand-total td { padding-top: 12px; border-top: 2px solid #252525; font-weight: 700; font-size: 17px; }
       .receipt-footer { border-top: 1px solid #aaa; margin-top: 28px; padding-top: 14px; }
       .disclaimer { font-size: 20px; font-weight: 700; line-height: 1.5; color: #252525; margin: 0; }
+      .disclaimer + .disclaimer { margin-top: 14px; }
       .thanks { font-size: 12px; font-weight: 600; margin: 12px 0 0; }
       @media screen and (max-width: 540px) {
         .output-container { padding: 20px; }
@@ -647,12 +774,11 @@
         // Reset form
         e.target.reset();
         // Reset date to today
-        document.getElementById('repair-date').value = `${new Date().toISOString().split('T')[0]}`;
-        // Remove additional screen sections
-        const children = screensContainer.querySelectorAll('.screen-group');
-        children.forEach((g, i) => { if (i > 0) g.remove(); });
-        // Re-initialize the first screen group
-        attachEvents(document.getElementById('screen-template'));
+        const resetDate = new Date();
+        document.getElementById('repair-date').value = `${resetDate.getFullYear()}-${String(resetDate.getMonth() + 1).padStart(2, '0')}-${String(resetDate.getDate()).padStart(2, '0')}`;
+        screensContainer.replaceChildren();
+        employeeName = "";
+        empNameDisplay.textContent = "Employee: -";
         updateSummary();
       });
     });
