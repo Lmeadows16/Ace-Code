@@ -34,7 +34,10 @@ exports.handler = async (event) => {
         };
 
     const { employees } = JSON.parse(event.body || "{}");
-    if (!Array.isArray(employees))
+    if (!Array.isArray(employees) || employees.some(e =>
+        !e || typeof e.employee_id !== "string" || !e.employee_id.trim() ||
+        typeof e.name !== "string" || !e.name.trim()
+    ) || new Set(employees.map(e => e.employee_id.trim())).size !== employees.length)
         return {
             statusCode: 400,
             body: "Bad payload"
@@ -42,20 +45,18 @@ exports.handler = async (event) => {
 
     const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
-    await supabase.from("employees").delete().neq("employee_id", "");
-    const { error } = await supabase.from("employees").insert(
-        employees
-            .filter(e => e.employee_id && e.name)
-            .map (e => ({
-                employee_id: String(e.employee_id).trim(),
-                name: String(e.name).trim(),
+    const { error } = await supabase.rpc("save_admin_changes", {
+        changes: {
+            employees: employees.map(e => ({
+                employee_id: e.employee_id.trim(), name: e.name.trim()
             }))
-    );
+        }
+    });
 
     if (error)
         return {
             statusCode: 500,
-            body: JSON.stringify({ error })
+            body: JSON.stringify({ error: "Employees could not be saved. Check the connection and run the admin autosave migration in Supabase.", details: error })
         };
 
     return {
